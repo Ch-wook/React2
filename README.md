@@ -1,5 +1,390 @@
 # 202130433 최현욱 수업기록
 
+## 2026-12-02 (Week 14)
+
+### 1. Next.js에서 스타일 적용하기
+
+| 방식 | 사용 방법 |
+| --- | --- |
+| Tailwind CSS | `className="p-4 text-xl"`처럼 유틸리티 클래스 사용 |
+| CSS Modules | `.module.css` 파일을 import해서 컴포넌트에 적용 |
+| Global CSS | 글꼴, 배경, 기본 여백 등 공통 스타일 작성 |
+| External Stylesheets | 외부 라이브러리에서 제공하는 CSS import |
+| Sass | `.scss`, `.sass`에서 중첩, 변수, mixin 사용 |
+| CSS-in-JS | JS에서 스타일 작성. 사용하는 라이브러리의 App Router 설정 확인 |
+
+#### 1.1 Tailwind CSS
+
+Tailwind 4에서는 PostCSS 플러그인을 설정하고 `globals.css`에 아래 내용을 넣는다.
+
+```css
+@import 'tailwindcss';
+```
+
+```tsx
+<h1 className="mb-4 text-3xl font-bold">게시글 목록</h1>
+```
+
+#### 1.2 CSS Modules
+
+파일 이름에 `.module.css`가 들어간다. 같은 클래스 이름을 다른 파일에서 써도 빌드할 때 이름이 구분된다.
+
+```css
+/* posts.module.css */
+.list {
+  padding: 1rem;
+  border: 1px solid #ccc;
+}
+```
+
+```tsx
+import styles from './posts.module.css';
+
+export default function Page() {
+  return <section className={styles.list}>게시글 목록</section>;
+}
+```
+
+#### 1.3 Global CSS와 외부 CSS
+
+`globals.css`는 Root Layout에서 불러온다. 전역 스타일은 다른 페이지에도 영향을 주므로, 한 컴포넌트에서만 쓸 스타일은 CSS Module로 나누는 편이 편하다.
+
+```tsx
+// src/app/layout.tsx
+import './globals.css';
+```
+
+외부 컴포넌트의 CSS도 패키지에서 제공하는 경로로 import한다. 파일 경로와 export 방식은 라이브러리마다 다르다.
+
+개발 중에는 Fast Refresh로 CSS 수정이 반영된다. 프로덕션에서는 CSS가 압축되고 나뉘므로 `build` 후에도 스타일과 import 순서를 확인한다.
+
+### 2. 이미지 최적화
+
+`next/image`의 `Image`는 화면 크기에 맞는 이미지 제공, 지연 로딩, 이미지 자리 확보를 처리한다.
+
+```tsx
+import Image from 'next/image';
+
+export default function Profile() {
+  return (
+    <Image
+      src="/profile.png"
+      alt="프로필 사진"
+      width={240}
+      height={240}
+    />
+  );
+}
+```
+
+- `public/profile.png`는 `/profile.png`로 접근한다. URL에 `public`을 붙이지 않는다.
+- 문자열 경로를 쓸 때는 `width`, `height` 또는 `fill`로 크기를 정한다.
+- `fill`은 부모 요소의 위치와 크기도 지정해야 한다.
+- 외부 이미지 주소는 `next.config.ts`의 `images.remotePatterns`에 허용 범위를 설정한다.
+
+#### 2.1 import 이미지와 public 경로 비교
+
+```tsx
+import Image from 'next/image';
+import profile from './profile.png';
+
+export default function Profile() {
+  return <Image src={profile} alt="프로필 사진" placeholder="blur" />;
+}
+```
+
+정적 import를 하면 이미지 크기를 자동으로 읽는다. 지원되는 PNG·JPG 등의 파일은 blur 데이터도 만들 수 있다. `placeholder="blur"`는 필요할 때 선택한다.
+
+`public` 경로를 문자열로 써도 이미지 최적화는 가능하다. import 방식은 크기와 이미지 정보를 빌드 중에 알 수 있다는 차이가 있다. SVG는 보통 그대로 제공하므로 사진의 크기·포맷 최적화와 구분한다.
+
+### 3. 글꼴 최적화
+
+`next/font`로 불러온 글꼴은 앱에서 직접 제공한다. Google Fonts를 사용해도 사용자의 브라우저가 Google 서버에 글꼴을 다시 요청하지 않는다. 다만 Google 글꼴을 받아오는 빌드 단계에는 네트워크가 필요하다.
+
+#### 3.1 Google Fonts
+
+```tsx
+import { Nanum_Pen_Script } from 'next/font/google';
+
+const pen = Nanum_Pen_Script({
+  weight: '400',
+  subsets: ['latin'],
+});
+
+export default function Page() {
+  return <h1 className={pen.className}>글꼴 적용 연습</h1>;
+}
+```
+
+전체 페이지에 적용하려면 Root Layout에 `className`을 지정한다. 일부 문장만 바꾸려면 해당 요소에 지정한다.
+
+#### 3.2 로컬 글꼴
+
+```tsx
+import localFont from 'next/font/local';
+
+const myFont = localFont({
+  src: './fonts/my-font.woff2',
+  display: 'swap',
+});
+```
+
+- `src`는 `localFont`를 호출하는 파일 기준의 상대 경로다.
+- 예를 들어 `src/app/layout.tsx`에서 위 코드를 쓰면 `src/app/fonts/my-font.woff2`가 있어야 한다.
+- `public/fonts`에 둔 파일도 `../../public/fonts/my-font.woff2`처럼 실제 파일 경로로 지정할 수 있다. `/fonts/my-font.woff2`라는 URL을 넣는 방식과는 다르다.
+- WOFF2는 웹 글꼴에 많이 쓰는 압축 형식이다. WOFF·TTF·OTF 등도 사용할 수 있다.
+
+### 4. 데이터베이스 도구 보충
+
+- **Drizzle ORM**: TypeScript 코드로 SQL 데이터베이스의 테이블과 쿼리를 다루는 도구.
+- **better-sqlite3**: Node.js에서 SQLite를 사용하는 라이브러리. 동기 방식으로 쿼리를 실행한다.
+- ORM 예제는 패키지만 설치한다고 바로 실행되지 않는다. DB 연결, 테이블 정의와 데이터가 필요하다.
+
+---
+
+## 2026-11-25 (Week 13)
+
+### 1. fetch → Response → JSON
+
+```ts
+function getPosts() {
+  return fetch('https://jsonplaceholder.typicode.com/posts')
+    .then((res) => {
+      if (!res.ok) {
+        throw new Error(`요청 실패: ${res.status}`);
+      }
+      return res.json();
+    });
+}
+```
+
+| 코드 | 반환값과 역할 |
+| --- | --- |
+| `fetch(url)` | HTTP 요청을 보내고 `Promise<Response>` 반환 |
+| `.then((res) => ...)` | 응답이 준비되면 실행. `res`는 Response 객체 |
+| `res.ok` | 상태 코드가 200~299인지 확인 |
+| `res.status` | 200, 404, 500 같은 HTTP 상태 코드 |
+| `res.json()` | 응답 본문을 JSON으로 읽어 JS 값으로 바꾸는 Promise 반환 |
+
+`fetch`의 기본 요청 방식은 GET이다. 두 번째 인자로 `method`, `headers`, `body` 등의 옵션을 넣을 수 있다. 브라우저와 서버에서 모두 사용할 수 있다.
+
+404나 500 응답을 받아도 `fetch` 자체가 자동으로 실패하지는 않는다. `res.ok`를 확인해서 오류를 던져야 한다. 네트워크 오류, 요청 취소, JSON 파싱 실패도 따로 처리한다.
+
+`res.json()` 앞의 `return`을 빼면 다음 단계로 데이터가 전달되지 않는다. 응답 본문은 한 번 읽으면 소비되므로 같은 Response에서 `json()`과 `text()`를 연달아 호출하지 않는다.
+
+### 2. Promise와 제네릭
+
+Promise는 비동기 작업의 결과를 나타낸다.
+
+- `pending`: 작업 중
+- `fulfilled`: 결과가 준비됨
+- `rejected`: 작업 실패
+
+`Promise<Post[]>`는 나중에 Post 배열을 받는다는 뜻이다. 서버에서는 `await`, 클라이언트 렌더링에서는 React의 `use()`로 결과를 읽을 수 있다.
+
+```tsx
+const fetcher = <T,>(url: string): Promise<T> =>
+  fetch(url).then((res) => {
+    if (!res.ok) throw new Error(`요청 실패: ${res.status}`);
+    return res.json();
+  });
+```
+
+`T`에 사용할 타입을 넣으면 같은 함수를 여러 데이터 형태에 쓸 수 있다. TSX 파일에서는 `<T,>`의 쉼표로 JSX 태그와 구분한다. 타입을 붙여도 실제 API 응답을 자동 검사하는 것은 아니다.
+
+`params`, `searchParams`도 현재 Next.js에서는 Promise로 받는다.
+
+```tsx
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  return <h1>{id}번 글</h1>;
+}
+```
+
+### 3. Suspense 복습
+
+서버에서 조회를 시작하고 Promise를 넘긴다. 부모에서 먼저 `await`하면 그만큼 기다린 뒤에 자식을 렌더링하게 된다.
+
+```tsx
+import { Suspense } from 'react';
+import Posts from '@/components/Posts';
+import getPosts from '@/lib/getPosts';
+
+export default function Page() {
+  const posts = getPosts();
+
+  return (
+    <>
+      <h1>게시글 목록</h1>
+      <Suspense fallback={<p>글 불러오는 중...</p>}>
+        <Posts posts={posts} />
+      </Suspense>
+    </>
+  );
+}
+```
+
+- 제목처럼 Suspense 밖에 있는 부분은 먼저 보여줄 수 있다.
+- `use(posts)`가 아직 결과를 받지 못하면 가장 가까운 Suspense의 fallback을 보여준다.
+- 같은 경계 안의 내용은 준비되면 함께 나타난다. 따로 보여주려면 경계를 나눈다.
+- Suspense는 `useEffect` 안의 일반 fetch를 자동으로 감지하지 않는다.
+- 로딩과 오류는 별개다. Promise가 실패하면 Error Boundary나 `error.tsx`에서 처리한다.
+
+### 4. SWR로 클라이언트에서 조회하기
+
+```bash
+npm install swr
+```
+
+```tsx
+'use client';
+
+import useSWR from 'swr';
+
+type Photo = { id: number; title: string };
+
+const fetcher = (url: string): Promise<Photo[]> =>
+  fetch(url).then((res) => {
+    if (!res.ok) throw new Error(`요청 실패: ${res.status}`);
+    return res.json();
+  });
+
+export default function Photos() {
+  const { data, error, isLoading } = useSWR<Photo[], Error>(
+    'https://jsonplaceholder.typicode.com/photos?_limit=10',
+    fetcher,
+  );
+
+  if (isLoading) return <p>불러오는 중...</p>;
+  if (error) return <p>데이터를 불러오지 못했다.</p>;
+  if (!data?.length) return <p>등록된 사진이 없다.</p>;
+
+  return <ul>{data.map((photo) => <li key={photo.id}>{photo.title}</li>)}</ul>;
+}
+```
+
+`data`, `error`, `isLoading`으로 조회 상태를 나눠 처리한다. 일반 SWR 사용에서는 로딩 분기로 충분하다. `map()` 주위에 Suspense만 추가한다고 SWR의 Suspense 모드가 켜지지는 않는다.
+
+### 5. 중복 요청과 캐시
+
+| 구분 | 범위 |
+| --- | --- |
+| 요청 메모이제이션 | 서버의 한 렌더링 과정에서 같은 URL·옵션의 GET/HEAD fetch 중복 제거 |
+| `cache: 'force-cache'` | 서버 Data Cache를 사용해 요청 사이에서도 응답 재사용 |
+| `cache: 'no-store'` | 서버 Data Cache에 저장하지 않고 조회 |
+| React `cache()` | 서버에서 같은 인자의 함수 호출 결과를 해당 요청 안에서 재사용 |
+
+```ts
+// 서버에서 응답을 재사용하는 예
+const response = await fetch('https://jsonplaceholder.typicode.com/posts', {
+  cache: 'force-cache',
+});
+```
+
+메모이제이션과 영속 캐시는 범위가 다르다. ORM처럼 fetch를 쓰지 않는 함수는 React의 `cache()`로 감쌀 수 있다. `cache()`가 DB 자체나 모든 사용자 요청에 걸친 캐시를 만들어주는 것은 아니다.
+
+---
+
+## 2026-11-18 (Week 12)
+
+### 1. 외부 컴포넌트 복습
+
+`useState` 같은 클라이언트 기능을 쓰는 외부 컴포넌트는 Client Component 경계 안에서 사용한다. 라이브러리 진입점에 `'use client'`가 없다면 래퍼를 만든다.
+
+```tsx
+// 외부 패키지를 사용한다고 가정한 래퍼 예제
+'use client';
+
+import { Carousel } from 'acme-carousel';
+
+export default Carousel;
+```
+
+캐러셀 실습에서는 `items`와 CSS를 연결하고, 자동 재생은 `useEffect`의 타이머로 처리했다. 컴포넌트가 사라질 때 타이머를 정리한다. named export와 default export도 구분해야 한다.
+
+라이브러리를 직접 만들 때는 클라이언트 기능을 사용하는 진입점에 `'use client'`를 넣는다. 번들링 후에도 이 지시문이 남아 있는지 확인한다.
+
+### 2. 서버 전용 코드와 환경 변수
+
+```ts
+// src/lib/private-data.ts
+import 'server-only';
+
+export async function getPrivateData() {
+  const response = await fetch('https://example.com/api/data', {
+    headers: { Authorization: `Bearer ${process.env.API_KEY}` },
+  });
+  if (!response.ok) throw new Error('데이터 조회 실패');
+  return response.json();
+}
+```
+
+- `NEXT_PUBLIC_`이 붙은 환경 변수는 클라이언트에 공개할 값이다. 비밀 키에는 붙이지 않는다.
+- 서버에서만 쓰는 모듈에 `server-only`를 import하면 Client Component에서 잘못 가져오는 것을 막을 수 있다.
+- `client-only`는 브라우저 전용 모듈을 표시할 때 쓴다.
+- 서버에서 받은 비밀 값을 props나 API 응답으로 직접 보내면 노출된다. 서버 전용 표시만으로 전송되는 데이터까지 가려지는 것은 아니다.
+
+### 3. Server Component에서 데이터 가져오기
+
+#### 3.1 fetch API
+
+Server Component를 `async` 함수로 만들고 응답과 JSON 변환을 각각 기다린다.
+
+```tsx
+type Post = { id: number; title: string };
+
+export default async function Page() {
+  const response = await fetch('https://jsonplaceholder.typicode.com/posts', {
+    cache: 'no-store',
+  });
+  if (!response.ok) throw new Error('게시글 조회 실패');
+
+  const posts: Post[] = await response.json();
+  return <ul>{posts.map((post) => <li key={post.id}>{post.title}</li>)}</ul>;
+}
+```
+
+fetch 응답의 캐시와 페이지 렌더링 결과의 캐시는 구분해서 본다. 요청 때마다 새 데이터를 읽는 예제에는 `no-store`를 명시한다. 모든 fetch가 기본적으로 영구 저장된다고 생각하면 안 된다.
+
+#### 3.2 ORM 또는 데이터베이스
+
+Server Component에서는 ORM이나 DB 클라이언트로 직접 조회할 수도 있다. 연결 정보는 서버에 두고, 조회 함수의 결과를 `await`해서 사용한다.
+
+ORM은 코드의 객체와 관계형 데이터베이스의 데이터를 연결하는 도구다. 수업의 `db.select().from(posts)`는 DB 연결과 posts 테이블을 준비한 뒤 사용하는 예제다.
+
+### 4. use Hook으로 Promise 읽기
+
+클라이언트 컴포넌트 자체는 `async` 함수로 만들지 않는다. 서버에서 만든 Promise를 props로 전달하고 클라이언트에서는 `use()`로 읽는다.
+
+```tsx
+// src/components/Posts.tsx
+'use client';
+
+import { use } from 'react';
+
+type Post = { id: number; title: string };
+
+export default function Posts({ posts }: { posts: Promise<Post[]> }) {
+  const allPosts = use(posts);
+
+  return (
+    <ul>
+      {allPosts.map((post) => <li key={post.id}>{post.title}</li>)}
+    </ul>
+  );
+}
+```
+
+서버에서 fetch 시작 → Promise를 props로 전달 → `use(posts)`로 결과 읽기 → 목록 출력 순서다. 부모에서는 Posts를 Suspense로 감싼다.
+
+클라이언트에서 fetch 자체를 못 쓰는 것은 아니다. 이벤트 함수나 Effect, SWR 같은 라이브러리에서도 요청할 수 있다. 렌더링할 때마다 새 Promise를 만들어 `use()`에 넣는 방식은 피한다.
+
+---
+
 ## 2026-11-11 (Week 11)
 
 ### 1. Context Provider 복습

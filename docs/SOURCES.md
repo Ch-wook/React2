@@ -1,5 +1,74 @@
 # 수업 자료 비교 및 반영 기록
 
+확인일: **2026-12-15 (Asia/Seoul)**. 전달받은 7개 저장소를 다시 clone하고 기본 브랜치의 실제 커밋을 지난 반영 기록과 비교했다. 사용자 프로젝트는 `9dc4be2`에서 시작했으며 작업 시작 시 `origin/main`과 일치했다.
+
+## 2026-12-15 저장소 확인
+
+| 저장소 | 확인한 커밋 | 커밋 날짜 (KST) | 지난 확인 이후 변경 |
+| --- | --- | --- | --- |
+| [wpexq/React2](https://github.com/wpexq/React2) | [a7b4737](https://github.com/wpexq/React2/commit/a7b473754919332619288f0565b526156e190de7) | 12/02 | 12~14주차: 서버·클라이언트 조회, fetch·Promise·Suspense, 스타일 방식 |
+| [wlswodnjs/react-02](https://github.com/wlswodnjs/react-02) | [f154927](https://github.com/wlswodnjs/react-02/commit/f15492739a8b95b0f4dd7ed723f08a6fc94e30b9) | 12/02 | 12~14주차 노트, getPosts·Posts·Suspense 코드 |
+| [jinwooorp/React2](https://github.com/jinwooorp/React2) | [df347b6](https://github.com/jinwooorp/React2/commit/df347b61e9187d2b618668be00283d36f13bb9a1) | 11/25 | 11주차 Context 보충, 12~13주차 조회·제네릭·Promise |
+| [gkfg/Daelim-React2](https://github.com/gkfg/Daelim-React2) | [8fd9528](https://github.com/gkfg/Daelim-React2/commit/8fd9528ac5169cf949c26f95bf7169d23a13b728) | 12/02 | 12~14주차 노트, 조회·SWR·Google 글꼴 코드, 이미지·로컬 글꼴 설명 |
+| [onejae17/React2](https://github.com/onejae17/React2) | [ca2c3cc](https://github.com/onejae17/React2/commit/ca2c3cc149c34b0925183ec7db2db72baf095b0b) | 12/02 | 11주차 Context 보충, 12~14주차, ORM·SQLite·로컬 글꼴 보충 |
+| [imdohyeon/React2](https://github.com/imdohyeon/React2) | [5ee790d](https://github.com/imdohyeon/React2/commit/5ee790d97c0ed3aff17e08c9bb2a636dddda525b) | 11/11 | 지난 확인과 같은 커밋. 추가 변경 없음 |
+| [umteahoon/React2](https://github.com/umteahoon/React2) | [860cb83](https://github.com/umteahoon/React2/commit/860cb83de5740dd4c2ade2c9266933f3f9270dd5) | 11/25 | 12~13주차, 로컬 캐러셀·환경 변수·use·Suspense·SWR 실습 |
+
+확인된 최신 수업은 **2026-12-02 (Week 14)**다. 12/09와 12/15 수업 항목은 자료에서 확인되지 않아 만들지 않았다. 커밋 날짜와 수업 날짜가 다른 경우 README에 기록된 수업 날짜를 사용했다. 예를 들어 wpexq의 11/29 커밋은 11/25 수업 기록이다.
+
+## 2026-12-15 날짜별 대조
+
+| 수업 날짜 | 추가한 내용 | 대조한 자료 |
+| --- | --- | --- |
+| 12/02 · Week 14 | Tailwind·CSS Modules·Global CSS·외부 CSS·Sass·CSS-in-JS, 개발/프로덕션 CSS, Image, Google/로컬 글꼴, DB 도구 보충 | wpexq·wlswodnjs의 스타일, gkfg의 이미지·글꼴, onejae17의 ORM·로컬 글꼴 |
+| 11/25 · Week 13 | fetch→Response→JSON, 오류 확인, Promise·제네릭, Suspense, SWR, 요청 중복 제거·캐시 | 변경된 6개 저장소의 노트, gkfg·umteahoon의 SWR 코드 |
+| 11/18 · Week 12 | 외부 컴포넌트 복습, server-only·환경 변수, 서버 fetch·ORM, 클라이언트 use(Promise) | 변경된 6개 저장소의 노트, wlswodnjs·gkfg·umteahoon의 getPosts·Posts 코드 |
+
+`README.md`와 `RENAME.md`에 같은 내용을 최신 날짜부터 추가했다. 제목과 기존 11주차 이하 본문은 보존했다. jinwooorp·onejae17의 뒤늦은 11주차 보충은 기존 기록과 겹쳐 중복 추가하지 않았다. 문서 이름은 `RENAME.md`이며 `RENAMED.md`는 두지 않는다.
+
+## 2026-12-15 코드 반영
+
+| 현재 파일·경로 | 반영 내용 |
+| --- | --- |
+| `my-next-app/src/lib/getPosts.ts`, `src/types/post.ts` | 서버 조회, 숫자 id 타입, HTTP 오류 확인, 8초 시간 제한 |
+| `src/components/Posts.tsx`, `src/app/posts/` | Promise를 props로 전달하고 use·Suspense로 목록 표시. 오류 화면에서 retry로 다시 조회 |
+| `src/lib/fetcher.ts`, `src/components/Photos.tsx`, `src/app/photos/` | SWR 조회, 로딩·빈 결과·오류 분기, 수동 재조회 |
+| `src/app/styling/` | CSS Module, Tailwind, Image의 두 경로 방식, Nanum Pen Script 글꼴 |
+| `src/app/globals.css` | 기존에 선언했던 Geist 변수를 실제 body 글꼴에 연결 |
+| `src/app/layout.tsx`, `src/app/page.tsx` | 새 실습 메뉴와 카드, 14주차 표시 |
+| `package.json`, `package-lock.json` | Next.js·ESLint 설정·분석 플러그인 16.5.1, SWR 2.5.1 추가. React 19.2.8 유지 |
+
+기존 blog 계열 경로는 이전 주차의 비교 실습이라 유지했다. 원본의 새 blog·blog2 예제는 `/posts`와 `/photos`로 나눴다. 조회량은 각각 10개로 제한했다. 캐러셀은 이미 통합한 로컬 구현을 유지한다.
+
+원본의 `fetch(url).then()` 미완성 코드, `res.json()`의 return 누락, Posts 파일명의 대소문자 차이, JSONPlaceholder 숫자 id의 문자열 타입 표기는 수정했다. SWR 기본 모드의 map 주위에 효과 없이 추가된 Suspense는 옮기지 않았다.
+
+## 2026-12-15 설명 대조
+
+- `.then()`에 전달되는 `res`는 Promise가 아니라 Response다.
+- 클라이언트 컴포넌트 자체를 async로 만들 수 없는 것과, 브라우저에서 fetch를 사용할 수 있는 것은 별개다.
+- Promise 타입을 선언해도 JSON 응답의 런타임 검증이 자동으로 생기지 않는다.
+- 요청 메모이제이션, 서버 Data Cache, React cache의 범위를 구분했다.
+- `next/font/local`은 public 안의 파일도 읽을 수 있다. 호출 파일 기준의 실제 상대 경로를 지정해야 한다.
+- public 이미지도 Image 최적화를 받을 수 있다. 정적 import는 크기·이미지 메타데이터를 빌드 시 알 수 있다는 차이가 있다.
+- 실제 설치된 Next.js 16.5.1의 `error.tsx`는 재조회용 `retry`를 지원한다. 해당 버전의 동봉 문서와 타입을 확인해 사용했다.
+
+대조 문서: 설치된 `node_modules/next/dist/docs`, [Fetching Data](https://nextjs.org/docs/app/getting-started/fetching-data), [CSS](https://nextjs.org/docs/app/getting-started/css), [Image Optimization](https://nextjs.org/docs/app/getting-started/images), [Font Optimization](https://nextjs.org/docs/app/getting-started/fonts), [Error](https://nextjs.org/docs/app/api-reference/file-conventions/error), [SWR](https://swr.vercel.app/docs/getting-started).
+
+## 2026-12-15 검증
+
+- `npm run lint`: 통과.
+- `npm run build`: Next.js 16.5.1 Turbopack 빌드와 TypeScript 검사 통과.
+- `npm audit`, `npm audit --omit=dev`: 모두 0건. 호환 범위의 audit fix를 적용했다.
+- 프로덕션 HTTP 35개: 새 경로, 기존 실습, 동적 상세 경로, 검색 매개변수, 없는 경로의 404 확인.
+- 데이터·JSDOM 컴포넌트 검사 19개: 서버 fetch 옵션·404·500·잘못된 JSON·네트워크 실패, SWR 로딩·성공·갱신·오류·재시도·빈 결과, use의 fallback·결과·빈 목록, 오류 화면의 retry 연결 확인.
+- JSONPlaceholder의 게시글·사진 제목 API 실제 응답과 `/posts`의 서버 렌더링 결과 확인.
+- 문서: 날짜 13개와 주차 매칭·최신순, README/RENAME 일치, 기존 11주차 이하 보존, 코드 블록 짝·UTF-8 확인.
+- 이번 검증은 빌드·HTTP·컴포넌트 수준이다. 실제 브라우저의 시각 배치와 hydration은 별도로 검증하지 않았다.
+
+---
+
+## 이전 반영 기록 (2026-11-18)
+
 확인일: **2026-11-18 (Asia/Seoul)**. 사용자가 전달한 7개 GitHub 저장소의 기본 브랜치를 새로 내려받아 README와 실행 코드를 확인했다. 웹 검색의 이전 캐시 대신 실제 Git 커밋을 기준으로 비교했다. 사용자 저장소의 기존 커밋은 `cea8c8c`이며, 이번 작업 시작 시 원격과 일치했다.
 
 ## 2026-11-18 저장소 확인
@@ -90,7 +159,7 @@
 
 ## 이전 반영 기록 (2026-10-13)
 
-아래는 10월 13일 당시의 버전과 검사 결과다. 현재 상태는 위의 11월 18일 기록을 기준으로 한다.
+아래는 10월 13일 당시의 버전과 검사 결과다. 현재 상태는 문서 맨 위의 최신 확인 기록을 기준으로 한다.
 
 확인일: **2026-10-13 (Asia/Seoul)**. 7개 저장소의 원격 기본 브랜치를 fetch해 이전 반영 커밋과 비교했다. GitHub 웹 검색 결과에는 이전 내용이 남아 있어, 최신 여부는 실제 원격 Git 커밋과 파일을 기준으로 확인했다.
 

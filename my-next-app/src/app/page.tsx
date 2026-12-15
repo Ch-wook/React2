@@ -12,6 +12,9 @@ const exercises = [
   { href: "/interleaved", title: "08. 서버와 클라이언트 조합", description: "서버에서 읽은 내용을 클라이언트 컴포넌트의 children으로 전달합니다." },
   { href: "/carousel", title: "09. 개념 카드 넘기기", description: "인덱스 상태로 카드를 선택하고 이전·다음 이동을 구현합니다." },
   { href: "/gallery", title: "10. 이미지 캐러셀", description: "items 배열, 조건부 렌더링과 이미지 전환을 확인합니다." },
+  { href: "/posts", title: "11. 서버 데이터와 Promise", description: "서버에서 조회한 Promise를 use와 Suspense로 처리합니다." },
+  { href: "/photos", title: "12. SWR로 데이터 읽기", description: "브라우저에서 조회하고 로딩·오류·빈 목록을 구분합니다." },
+  { href: "/styling", title: "13. 스타일·이미지·글꼴", description: "CSS Module, next/image, next/font를 적용합니다." },
 ];
 
 export default function Home() {

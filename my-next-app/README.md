@@ -58,7 +58,7 @@ App Router, TypeScript, Tailwind CSS 4를 사용합니다. `@/*`는 `src/*`를 �
 
 ## 번들 분석
 
-Next.js, eslint-config-next, @next/bundle-analyzer는 16.4.6으로 맞췄습니다. React와 React DOM은 19.2.8입니다. 분석 플러그인은 Webpack용이므로 아래 명령을 사용합니다.
+Next.js, eslint-config-next, @next/bundle-analyzer는 16.5.1로 맞췄습니다. React와 React DOM은 19.2.8입니다. 분석 플러그인은 Webpack용이므로 아래 명령을 사용합니다.
 
 ```powershell
 $env:ANALYZE = "true"
@@ -78,6 +78,14 @@ finally { Remove-Item Env:ANALYZE }
 - `/gallery`: View pictures로 이미지 캐러셀을 열고 이전·다음·페이지 선택을 실행합니다. 자동 재생은 버튼으로 시작·정지하며, 기본값은 정지입니다. 사진 주소는 picsum.photos이므로 이미지 로드에는 인터넷이 필요합니다.
 
 갤러리는 첨부 ZIP의 `LocalCarousel`을 통합한 학습용 구현입니다. `acme-carousel` 패키지는 설치하지 않았으며 패키지의 전체 API를 제공하지 않습니다. 외부 패키지 래퍼·items·CSS·export 문제는 날짜별 수업 문서에 정리했습니다.
+
+## 12·13·14주차 실습
+
+- `/posts`: 서버에서 JSONPlaceholder의 게시글 10개를 조회합니다. Promise를 Client Component에 넘겨 `use()`로 읽고, 기다리는 동안 Suspense의 로딩 문구를 표시합니다. 실패하면 `error.tsx`에서 다시 조회할 수 있습니다.
+- `/photos`: SWR 2.5.1로 브라우저에서 사진 제목 10개를 읽습니다. 로딩·오류·빈 결과를 구분하고 다시 불러오기 버튼을 연결했습니다.
+- `/styling`: Tailwind, CSS Module, `next/image`의 정적 import와 public 경로, `next/font/google` 글꼴을 비교합니다. SVG 예제에는 사진 파일의 리사이징·blur를 적용하지 않습니다.
+
+외부 데이터 조회에는 인터넷이 필요하며 8초가 지나면 요청을 중단합니다. 기존 `/blog`, `/blog2`, `/blog3`의 라우팅 실습은 그대로 사용할 수 있습니다.
 
 ## 첨부 자료와 업데이트 ZIP
 

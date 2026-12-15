@@ -10,7 +10,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   title: { default: "Ch-wook | Next.js 수업 노트", template: "%s | Ch-wook" },
-  description: "라우팅, 서버·클라이언트 컴포넌트, Context와 캐러셀을 복습하는 Next.js 수업 기록",
+  description: "라우팅, 컴포넌트, 데이터 조회와 스타일을 복습하는 Next.js 수업 기록",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -33,6 +33,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link href="/interleaved">컴포넌트 조합</Link>
               <Link href="/carousel">개념 카드</Link>
               <Link href="/gallery">갤러리</Link>
+              <Link href="/posts">서버 데이터 조회</Link>
+              <Link href="/photos">SWR 조회</Link>
+              <Link href="/styling">스타일·이미지·글꼴</Link>
               {/* 일반 문서 이동과 Link를 비교하는 수업용 링크입니다. */}
               {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
               <a href="/contact">Contact</a>
@@ -40,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <ThemeStatus />
           </header>
           <main id="content" className="site-main">{children}</main>
-          <footer className="site-footer">Next.js 수업 기록 · 2026년 11주차까지</footer>
+          <footer className="site-footer">Next.js 수업 기록 · 2026년 14주차까지</footer>
         </ThemeProvider>
       </body>
     </html>
