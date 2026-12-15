@@ -65,6 +65,20 @@
 - 문서: 날짜 13개와 주차 매칭·최신순, README/RENAME 일치, 기존 11주차 이하 보존, 코드 블록 짝·UTF-8 확인.
 - 이번 검증은 빌드·HTTP·컴포넌트 수준이다. 실제 브라우저의 시각 배치와 hydration은 별도로 검증하지 않았다.
 
+## 2026-12-15 실기용 기본 틀
+
+수업 업데이트를 `d4393bb`로 먼저 푸시한 뒤, [practical-starter](../practical-starter/README.md)를 독립 실행 가능한 앱으로 추가했다. 실제 문제를 전달받은 것은 아니며 12~14주차의 데이터 조회·Suspense·SWR·CSS Module을 중심으로 준비했다. 앞선 라우팅·컴포넌트 수업을 연결할 수 있도록 목록과 상세 페이지, 작은 카운터를 넣었다.
+
+- 자체 package.json·package-lock.json을 사용한다. my-next-app의 파일을 import하지 않는다.
+- 화면은 홈, 게시글 목록·상세, SWR 조회로 구성했다. DB·인증·쓰기 기능은 포함하지 않는다.
+- README에 API 주소, 데이터 필드, 라우트와 스타일을 수정할 파일을 적었다.
+- `npm run lint`, `npm run build`, TypeScript 검사 통과. `npm audit` 0건.
+- 데이터·JSDOM 컴포넌트 검사 20개: 조회 옵션, id 검사, 404·500·JSON·네트워크 오류, SWR 로딩·빈 결과·실패 후 재시도, Promise fallback과 상세 링크 확인.
+- 프로덕션 HTTP 7개: 홈, 서버 목록·상세, SWR 초기 화면, 없는 글 화면, 없는 중첩 경로 확인. 부모 loading 경계가 있는 상세 경로는 스트리밍 후 notFound가 발생하면 HTTP 200과 noindex·없는 글 화면을 반환하는 Next.js 동작을 확인했다.
+- 실제 브라우저의 시각·hydration 검증은 수행하지 않았다.
+
+배포 파일은 `nextjs_dec15_updated_project.zip`과 `nextjs_practical_starter.zip`이다. Git에 기록한 소스만 묶으며 node_modules·.next·.git·환경 변수 파일은 포함하지 않는다.
+
 ---
 
 ## 이전 반영 기록 (2026-11-18)
